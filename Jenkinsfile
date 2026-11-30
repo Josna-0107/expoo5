@@ -1,17 +1,11 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKER_IMAGE = 'josnajohnson/jenkins-demo'
-        DOCKER_CREDENTIALS = 'dockerhub_credentials'
-    }
-
     stages {
 
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/Josna-0107/expoo5.git'
+                git 'https://github.com/Josna-0107/expoo5.git'
             }
         }
 
@@ -24,7 +18,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %DOCKER_IMAGE%:latest .'
+                bat '"C:\\Users\\josna\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t josnajohnson/jenkins-demo:latest .'
             }
         }
 
@@ -33,13 +27,12 @@ pipeline {
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub_credentials',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS'
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
-                    bat 'docker login -u %DOCKER_USER% -p %DOCKER_PASS%'
-                    bat 'docker push %DOCKER_IMAGE%:latest'
-                    bat 'docker logout'
+                    bat 'echo %DOCKER_PASSWORD% | "C:\\Users\\josna\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" login -u %DOCKER_USERNAME% --password-stdin'
+                    bat '"C:\\Users\\josna\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push josnajohnson/jenkins-demo:latest'
                 }
             }
         }
@@ -49,7 +42,6 @@ pipeline {
         success {
             echo 'Pipeline executed successfully!'
         }
-
         failure {
             echo 'Pipeline execution failed!'
         }
