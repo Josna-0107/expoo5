@@ -11,7 +11,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/your-josnajohnson/MyApplication.git'
+                    url: 'https://github.com/Josna-0107/expoo5.git'
             }
         }
 
